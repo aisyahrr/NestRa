@@ -387,7 +387,7 @@ export function KostModal({ open, onClose, onSave, initial }: KostModalProps) {
                         <option value={4}>4 — Tinggi</option>
                         <option value={5}>5 — Sangat tinggi</option>
                       </select>
-                  </div>
+                    </div>
                 </div>
                     
 

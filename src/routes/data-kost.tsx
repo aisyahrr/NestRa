@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useKost, type Kost } from "../contexts/KostContext";
+import { useKost, type Kost, type WPResult } from "../contexts/KostContext";
 import { KostModal } from "../components/KostModal";
 import { useState } from "react";
 import { calculateWP } from "../contexts/KostContext";
@@ -33,8 +33,7 @@ function DataKostPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Kost | null>(null);
 
-  const ranking = calculateWP(kostList);
-  const rankedKost = ranking.map((k, i) => ({ ...k, rank: i }));
+  const rankedKost: (WPResult & { rank: number })[] = calculateWP(kostList).map((k, i) => ({ ...k, rank: i }));
   const filtered = rankedKost.filter((k) =>
     k.nama.toLowerCase().includes(search.toLowerCase()),
   );
@@ -140,14 +139,14 @@ function DataKostPage() {
                   <th className="px-5 py-4 text-center text-xs uppercase tracking-wider font-semibold text-muted-foreground">
                     Kebersihan
                   </th>
+                  <th className="px-5 py-4 text-center text-xs uppercase tracking-wider font-semibold text-muted-foreground">
+                    Rating
+                  </th>
 
                   <th className="px-5 py-4 text-center text-xs uppercase tracking-wider font-semibold text-muted-foreground">
                     Akses
                   </th>
 
-                  <th className="px-5 py-4 text-center text-xs uppercase tracking-wider font-semibold text-muted-foreground">
-                    Rating
-                  </th>
 
                   <th className="px-5 py-4 text-center text-xs uppercase tracking-wider font-semibold text-muted-foreground">
                     Aksi
@@ -197,14 +196,19 @@ function DataKostPage() {
                     </td>
 
                     {/* Harga */}
-                    <td className="px-5 py-4 whitespace-nowrap font-medium text-foreground">
-                      {formatRupiah(k.harga)}
-                    </td>
-
+                  <td className="px-5 py-4 whitespace-nowrap font-medium text-foreground">
+                    {formatRupiah(k.harga)}
+                    <div className="mt-1">
+                      <Nilai v={k.c1} />
+                    </div>
+                  </td>
                     {/* Jarak */}
-                    <td className="px-5 py-4 whitespace-nowrap text-muted-foreground">
-                      {k.jarak} km
-                    </td>
+                  <td className="px-5 py-4 whitespace-nowrap text-muted-foreground">
+                    {k.jarak} km
+                    <div className="mt-1">
+                      <Nilai v={k.c2} />
+                    </div>
+                  </td>
 
                     {/* Kriteria */}
                     <td className="px-5 py-4 text-center">
@@ -218,13 +222,12 @@ function DataKostPage() {
                     <td className="px-5 py-4 text-center">
                       <Nilai v={k.kebersihan} />
                     </td>
-
                     <td className="px-5 py-4 text-center">
-                      <Nilai v={k.akses} />
+                      <Nilai v={k.rating} />
                     </td>
 
                     <td className="px-5 py-4 text-center">
-                      <Nilai v={k.rating} />
+                      <Nilai v={k.akses} />
                     </td>
 
                     {/* Aksi */}

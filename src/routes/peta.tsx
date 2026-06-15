@@ -39,7 +39,10 @@ function formatRupiah(n: number) {
 }
 
 function PetaPage() {
-  const { kostList } = useKost();
+  const {
+    kostList,
+    wpWeights,
+  } = useKost();
   const [maxKm, setMaxKm] = useState(3);
 
   // Filter kost yang punya koordinat dan dalam radius
@@ -48,7 +51,13 @@ function PetaPage() {
   );
 
   // Ranking pakai WP
-  const ranking = calculateWP(filtered).map((k, i) => ({ ...k, rank: i }));
+  const ranking = calculateWP(
+    filtered,
+    wpWeights
+  ).map((k, i) => ({
+    ...k,
+    rank: i + 1,
+  }));
 
   const top3 = ranking.slice(0, 3);
 
@@ -69,13 +78,13 @@ function PetaPage() {
       <div className="rounded-2xl border border-border bg-pastel-blue/40 p-4 space-y-4">
         <div>
           <label className="text-xs font-semibold text-foreground/70 uppercase tracking-wider mb-2 block">
-            Radius Maksimum: <span className="text-foreground">{maxKm} km</span>
+            Radius Maksimum: <span className="text-foreground"> {maxKm.toFixed(2)} km</span>
           </label>
           <input
             type="range"
             min={0.5}
             max={10}
-            step={0.5}
+            step={0.25}
             value={maxKm}
             onChange={(e) => setMaxKm(Number(e.target.value))}
             className="w-full accent-primary"
@@ -187,7 +196,7 @@ function PetaPage() {
           <div>🎓 Universitas Pamulang Viktor</div>
           <div>🥇 Peringkat 1 — 🥈 2 — 🥉 3</div>
           <div>🏠 Kost lainnya</div>
-          <div>Lingkaran = radius 1 & 2 km</div>
+          <div>Lingkaran menunjukkan area pencarian berdasarkan radius yang dipilih pengguna.</div>
         </div>
       </div>
     </div>

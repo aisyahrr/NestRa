@@ -1,8 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useKost } from "@/contexts/KostContext";
+import { calculateWP, useKost } from "@/contexts/KostContext";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Legend } from "recharts";
+import {
+  Radar,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  ResponsiveContainer,
+  Legend,
+} from "recharts";
 import { GitCompareArrows } from "lucide-react";
 
 export const Route = createFileRoute("/perbandingan")({
@@ -15,7 +23,11 @@ export const Route = createFileRoute("/perbandingan")({
   }),
 });
 
-const COLORS = ["#7dd3c0", "#f4b8c4", "#c9b6f5"];
+const COLORS = [
+  "#2563eb", // biru
+  "#dc2626", // merah
+  "#f59e0b", // amber/orange
+];
 const CRITERIA = [
   { key: "harga", label: "Harga", max: 1500000, invert: true },
   { key: "jarak", label: "Jarak", max: 3, invert: true },
@@ -23,6 +35,7 @@ const CRITERIA = [
   { key: "keamanan", label: "Keamanan", max: 5, invert: false },
   { key: "kebersihan", label: "Kebersihan", max: 5, invert: false },
   { key: "rating", label: "Rating", max: 5, invert: false },
+  { key: "akses", label: "Akses", max: 5, invert: false },
 ] as const;
 
 function formatRupiah(n: number) {
@@ -30,7 +43,11 @@ function formatRupiah(n: number) {
 }
 
 function PerbandinganPage() {
-  const { kostList } = useKost();
+  const { kostList, wpWeights } = useKost();
+  const rankedKost = calculateWP(kostList, wpWeights).map((k, i) => ({
+    ...k,
+    rank: i + 1,
+  }));
   const [selected, setSelected] = useState<string[]>([]);
 
   const toggleSelect = (id: string) => {
@@ -41,7 +58,11 @@ function PerbandinganPage() {
     });
   };
 
-  const selectedKost = selected.map((id) => kostList.find((k) => k.id === id)!).filter(Boolean);
+  const selectedKost = selected
+    .map((id) => rankedKost.find((k) => k.id === id)!)
+    .filter(Boolean);
+
+  const comparisonResult = [...selectedKost].sort((a, b) => b.V - a.V);
 
   const radarData = CRITERIA.map((c) => {
     const point: Record<string, string | number> = { criteria: c.label };
@@ -55,8 +76,12 @@ function PerbandinganPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-heading text-3xl font-bold text-foreground">Perbandingan Kost</h1>
-        <p className="text-muted-foreground mt-1">Pilih 2–3 kost untuk dibandingkan</p>
+        <h1 className="font-heading text-3xl font-bold text-foreground">
+          Perbandingan Kost
+        </h1>
+        <p className="text-muted-foreground mt-1">
+          Pilih 2–3 kost untuk dibandingkan
+        </p>
       </div>
 
       {/* Selection */}
@@ -69,8 +94,8 @@ function PerbandinganPage() {
               onClick={() => toggleSelect(k.id)}
               className={`rounded-lg px-4 py-2 text-sm font-medium border transition-all ${
                 isSelected
-                  ? "border-primary bg-primary/15 text-primary"
-                  : "border-border bg-card text-muted-foreground hover:border-primary/50"
+                  ? "border-primary bg-primary text-black font-semibold"
+                  : "border-border bg-card text-foreground hover:border-primary"
               }`}
             >
               {k.nama}
@@ -80,15 +105,28 @@ function PerbandinganPage() {
       </div>
 
       {selectedKost.length >= 2 ? (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="space-y-8"
+        >
           {/* Radar Chart */}
           <div className="rounded-xl border border-border bg-card p-6">
-            <h2 className="font-heading text-lg font-semibold text-card-foreground mb-4">Radar Perbandingan</h2>
+            <h2 className="font-heading text-lg font-semibold text-card-foreground mb-4">
+              Radar Perbandingan
+            </h2>
             <ResponsiveContainer width="100%" height={350}>
               <RadarChart data={radarData}>
                 <PolarGrid stroke="oklch(0.25 0.02 280)" />
-                <PolarAngleAxis dataKey="criteria" tick={{ fill: "oklch(0.6 0.02 260)", fontSize: 12 }} />
-                <PolarRadiusAxis angle={30} domain={[0, 5]} tick={{ fill: "oklch(0.5 0.02 260)", fontSize: 10 }} />
+                <PolarAngleAxis
+                  dataKey="criteria"
+                  tick={{ fill: "oklch(0.6 0.02 260)", fontSize: 12 }}
+                />
+                <PolarRadiusAxis
+                  angle={30}
+                  domain={[0, 5]}
+                  tick={{ fill: "oklch(0.5 0.02 260)", fontSize: 10 }}
+                />
                 {selectedKost.map((k, i) => (
                   <Radar
                     key={k.id}
@@ -100,7 +138,9 @@ function PerbandinganPage() {
                     strokeWidth={2}
                   />
                 ))}
-                <Legend wrapperStyle={{ color: "oklch(0.7 0.02 260)", fontSize: 13 }} />
+                <Legend
+                  wrapperStyle={{ color: "oklch(0.7 0.02 260)", fontSize: 13 }}
+                />
               </RadarChart>
             </ResponsiveContainer>
           </div>
@@ -116,17 +156,90 @@ function PerbandinganPage() {
                 className="rounded-xl border border-border bg-card p-5"
                 style={{ borderTopColor: COLORS[i], borderTopWidth: 3 }}
               >
-                <h3 className="font-heading text-lg font-bold text-card-foreground mb-4">{k.nama}</h3>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-heading text-lg font-bold">{k.nama}</h3>
+
+                  <span className="rounded-full bg-primary px-3 py-1 text-xs font-bold ">
+                    #{k.rank}
+                  </span>
+                </div>
                 <div className="space-y-2 text-sm">
-                  <div className="flex justify-between"><span className="text-muted-foreground">Harga</span><span className="text-foreground">{formatRupiah(k.harga)}/bln</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Jarak</span><span className="text-foreground">{k.jarak} km</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Fasilitas</span><span className="text-foreground">{k.fasilitas}/5</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Keamanan</span><span className="text-foreground">{k.keamanan}/5</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Kebersihan</span><span className="text-foreground">{k.kebersihan}/5</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Rating</span><span className="text-foreground font-bold" style={{ color: COLORS[i] }}>{k.rating}/5</span></div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Harga</span>
+                    <span className="text-foreground">
+                      {formatRupiah(k.harga)}/bln
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Jarak</span>
+                    <span className="text-foreground">{k.jarak} km</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Fasilitas</span>
+                    <span className="text-foreground">{k.fasilitas}/5</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Keamanan</span>
+                    <span className="text-foreground">{k.keamanan}/5</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Kebersihan</span>
+                    <span className="text-foreground">{k.kebersihan}/5</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Rating</span>
+                    <span
+                      className="text-foreground font-bold"
+                      style={{ color: COLORS[i] }}
+                    >
+                      {k.rating}/5
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Nilai WP</span>
+
+                    <span className="font-bold bg-primary px-2 py-1 rounded-full">
+                      {k.V.toFixed(4)}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Ranking</span>
+
+                    <span className="font-bold">#{k.rank}</span>
+                  </div>
                 </div>
               </motion.div>
             ))}
+          </div>
+          <div className="rounded-xl border border-border bg-card p-6">
+            <h2 className="font-heading text-lg font-bold mb-4">
+              🏆 Hasil Perbandingan
+            </h2>
+
+            <div className="space-y-3">
+              {comparisonResult.map((k, i) => (
+                <div key={k.id} className="flex justify-between items-center">
+                  <span>
+                    {i === 0 && "🥇 "}
+                    {i === 1 && "🥈 "}
+                    {i === 2 && "🥉 "}
+                    {k.nama}
+                  </span>
+
+                  <span className="font-bold">{k.V.toFixed(4)}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-4 p-3 rounded-lg bg-primary/10">
+              <p className="text-sm">
+                <strong>Kesimpulan:</strong> {comparisonResult[0]?.nama}{" "}
+                merupakan alternatif terbaik berdasarkan metode Weighted Product
+                dengan nilai preferensi sebesar{" "}
+                {comparisonResult[0]?.V.toFixed(4)}.
+              </p>
+            </div>
           </div>
         </motion.div>
       ) : (

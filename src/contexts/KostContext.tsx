@@ -3,7 +3,6 @@ import {
   useContext,
   useState,
   useEffect,
-  type ReactNode,
 } from "react";
 import { supabase } from "../lib/supabase";
 import { updateKost as updateKostService } from "../services/kost.service";
@@ -41,6 +40,10 @@ interface KostContextType {
   addKost: (kost: Omit<Kost, "id" | "jarak">) => Promise<void>;
   updateKost: (id: string, kost: Omit<Kost, "id" | "jarak">) => Promise<void>;
   deleteKost: (id: string) => Promise<void>;
+  wpWeights: WPWeights;
+  setWpWeights: React.Dispatch<
+    React.SetStateAction<WPWeights>
+  >;
 }
 
 // ─── Haversine ────────────────────────────────────────────────────────────────
@@ -91,7 +94,7 @@ function convertHarga(harga: number): number {
   if (harga >= 2_000_000) return 1;
   if (harga >= 1_700_000) return 2;
   if (harga >= 1_500_000) return 3;
-  if (harga >= 1_000_000) return 4;
+  if (harga > 1_000_000) return 4;
   return 5;
 }
 
@@ -229,18 +232,24 @@ export interface WPWeights {
   rating: number;
   akses: number;
 }
+
+  
 // eslint-disable-next-line react-refresh/only-export-components
 export function calculateWP(kostList: Kost[], weights?: WPWeights): WPResult[] {
   if (!Array.isArray(kostList) || kostList.length === 0) return [];
+  const totalWeight = Object.values(weights ?? {}).reduce(
+    (a, b) => a + b,
+    0
+  );
   const w = weights
     ? [
-        -(weights.harga / 100),
-        -(weights.jarak / 100),
-        weights.fasilitas / 100,
-        weights.keamanan / 100,
-        weights.kebersihan / 100,
-        weights.rating / 100,
-        weights.akses / 100,
+        -(weights.harga / totalWeight),
+        -(weights.jarak / totalWeight),
+        weights.fasilitas / totalWeight,
+        weights.keamanan / totalWeight,
+        weights.kebersihan / totalWeight,
+        weights.rating / totalWeight,
+        weights.akses / totalWeight,
       ]
     : [-0.25, -0.2, 0.2, 0.15, 0.1, 0.05, 0.05];
   // Step 1: konversi tiap kriteria ke skala 1–5
@@ -316,8 +325,22 @@ export function hitungSkalaFasilitas(
 
 const KostContext = createContext<KostContextType | null>(null);
 
-export function KostProvider({ children }: { children: ReactNode }) {
+export function KostProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const [kostList, setKostList] = useState<Kost[]>([]);
+
+  const [wpWeights, setWpWeights] = useState<WPWeights>({
+    harga: 25,
+    jarak: 20,
+    fasilitas: 20,
+    keamanan: 15,
+    kebersihan: 10,
+    rating: 5,
+    akses: 5,
+  });
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/immutability
@@ -373,12 +396,24 @@ export function KostProvider({ children }: { children: ReactNode }) {
     setKostList((prev) => prev.filter((k) => k.id !== id));
   };
 
-  return (
-    <KostContext.Provider value={{ kostList, addKost, updateKost, deleteKost }}>
+
+   return (
+    <KostContext.Provider
+      value={{
+        kostList,
+        addKost,
+        updateKost,
+        deleteKost,
+
+        wpWeights,
+        setWpWeights,
+      }}
+    >
       {children}
     </KostContext.Provider>
   );
 }
+
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function useKost() {

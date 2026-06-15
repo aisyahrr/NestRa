@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useKost } from "@/contexts/KostContext";
+import { calculateWP, useKost } from "@/contexts/KostContext";
 import { KostCard } from "@/components/KostCard";
 import { BestKostCard } from "@/components/BestKostCard";
 import { Building2, Trophy, DollarSign, Star } from "lucide-react";
@@ -23,12 +23,21 @@ function formatRupiah(n: number) {
 }
 
 function Dashboard() {
-  const { kostList } = useKost();
+  const { kostList, wpWeights } = useKost();
+
+  const rankedKost = calculateWP(
+    kostList,
+    wpWeights
+  );
+
+  const best =
+    rankedKost.length > 0
+      ? rankedKost[0]
+      : null;
 
   const totalKost = kostList.length;
   const avgHarga = kostList.length ? kostList.reduce((s, k) => s + k.harga, 0) / kostList.length : 0;
   const avgRating = kostList.length ? kostList.reduce((s, k) => s + k.rating, 0) / kostList.length : 0;
-  const best = kostList.length ? [...kostList].sort((a, b) => b.rating - a.rating)[0] : null;
 
   const cards = [
     { label: "Total Kost", value: totalKost.toString(), icon: Building2, bg: "bg-card", fg: "text-foreground" },

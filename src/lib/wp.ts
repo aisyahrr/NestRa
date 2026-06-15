@@ -12,18 +12,18 @@
  *  C7 Akses      - Benefit - bobot 0.05
  */
 
-// ─── Tipe Data 
+// ─── Tipe Data
 
 export interface KostInput {
   id: string;
   nama: string;
-  harga: number;        // dalam rupiah penuh (sudah * 1000 dari modal)
-  jarak: number;        // km, dari haversine
-  fasilitas: number;    // skala 1–5 (dihitung dari hitungFasilitas)
-  keamanan: number;     // 1–5
-  kebersihan: number;   // 1–5
-  rating: number;       // 1–5
-  akses: number;        // 1–5
+  harga: number; // dalam rupiah penuh (sudah * 1000 dari modal)
+  jarak: number; // km, dari haversine
+  fasilitas: number; // skala 1–5 (dihitung dari hitungFasilitas)
+  keamanan: number; // 1–5
+  kebersihan: number; // 1–5
+  rating: number; // 1–5
+  akses: number; // 1–5
 }
 
 export interface WPResult {
@@ -45,19 +45,19 @@ export interface WPResult {
   ranking: number;
 }
 
-// ─── Bobot Kriteria 
+// ─── Bobot Kriteria
 
 const BOBOT = {
-  C1: 0.25,  // Harga      - Cost
-  C2: 0.20,  // Jarak      - Cost
-  C3: 0.20,  // Fasilitas  - Benefit
-  C4: 0.15,  // Keamanan   - Benefit
-  C5: 0.10,  // Kebersihan - Benefit
-  C6: 0.05,  // Rating     - Benefit
-  C7: 0.05,  // Akses      - Benefit
+  C1: 0.25, // Harga      - Cost
+  C2: 0.2, // Jarak      - Cost
+  C3: 0.2, // Fasilitas  - Benefit
+  C4: 0.15, // Keamanan   - Benefit
+  C5: 0.1, // Kebersihan - Benefit
+  C6: 0.05, // Rating     - Benefit
+  C7: 0.05, // Akses      - Benefit
 } as const;
 
-// ─── Step 1: Konversi Nilai ke Skala 1–5 
+// ─── Step 1: Konversi Nilai ke Skala 1–5
 /**
  * C1 - Harga (Cost)
  * ≥ 2.000.000        → 1 (Sangat mahal)
@@ -112,7 +112,7 @@ function nilaiDirect(val: number): number {
   return Math.max(1, Math.min(5, Math.round(val)));
 }
 
-// ─── Step 2: Hitung Vektor S 
+// ─── Step 2: Hitung Vektor S
 
 /**
  * S_i = ∏ (nilai_j ^ W_j)
@@ -120,17 +120,22 @@ function nilaiDirect(val: number): number {
  * - Cost:    pangkat -W  (membalik pengaruh, nilai tinggi = buruk)
  */
 function hitungVectorS(
-  c1: number, c2: number, c3: number,
-  c4: number, c5: number, c6: number, c7: number
+  c1: number,
+  c2: number,
+  c3: number,
+  c4: number,
+  c5: number,
+  c6: number,
+  c7: number,
 ): number {
   return (
-    Math.pow(c1, -BOBOT.C1) *  // Cost: negatif
-    Math.pow(c2, -BOBOT.C2) *  // Cost: negatif
-    Math.pow(c3,  BOBOT.C3) *  // Benefit: positif
-    Math.pow(c4,  BOBOT.C4) *  // Benefit: positif
-    Math.pow(c5,  BOBOT.C5) *  // Benefit: positif
-    Math.pow(c6,  BOBOT.C6) *  // Benefit: positif
-    Math.pow(c7,  BOBOT.C7)    // Benefit: positif
+    Math.pow(c1, -BOBOT.C1) *  // ← tambah minus (Cost)
+    Math.pow(c2, -BOBOT.C2) *  // ← tambah minus (Cost)
+    Math.pow(c3, BOBOT.C3) *
+    Math.pow(c4, BOBOT.C4) *
+    Math.pow(c5, BOBOT.C5) *
+    Math.pow(c6, BOBOT.C6) *
+    Math.pow(c7, BOBOT.C7)
   );
 }
 
@@ -144,7 +149,7 @@ function hitungVectorV(si: number, totalS: number): number {
   return si / totalS;
 }
 
-// ─── Fungsi Utama: Hitung WP 
+// ─── Fungsi Utama: Hitung WP
 
 export function hitungWP(kosts: KostInput[]): WPResult[] {
   if (kosts.length === 0) return [];
@@ -210,7 +215,7 @@ export function hitungWP(kosts: KostInput[]): WPResult[] {
  */
 export function hitungSkalaFasilitas(
   fasilitasKamar: string,
-  fasilitasUmum: string
+  fasilitasUmum: string,
 ): { total: number; skala: number; detail: string } {
   const listKamar = fasilitasKamar
     .split(",")

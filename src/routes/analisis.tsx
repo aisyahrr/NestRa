@@ -1,10 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useKost } from "../contexts/KostContext";
-import {
-  calculateWP,
-  type WPWeights,
-} from "../contexts/KostContext";
+import { calculateWP, type WPWeights } from "../contexts/KostContext";
 import type { Kost } from "../contexts/KostContext";
 
 export const Route = createFileRoute("/analisis")({
@@ -12,7 +9,10 @@ export const Route = createFileRoute("/analisis")({
   head: () => ({
     meta: [
       { title: "Analisis SPK — KostSPK" },
-      { name: "description", content: "Analisis ranking kost dengan metode Weighted Product" },
+      {
+        name: "description",
+        content: "Analisis ranking kost dengan metode Weighted Product",
+      },
     ],
   }),
 });
@@ -37,12 +37,23 @@ const defaultWeights = {
 };
 
 export default function AnalisisPage() {
-  const { kostList } = useKost();
-  const [weights, setWeights] = useState<WPWeights>(defaultWeights);
+  const {
+    kostList,
+    wpWeights,
+    setWpWeights,
+  } = useKost();
+  const [weights, setWeights] =
+    useState<WPWeights>(wpWeights);
   const [result, setResult] = useState<RankedKost[]>([]);
 
   const handleCalculate = () => {
-    const ranked = calculateWP(kostList, weights) as RankedKost[];
+    setWpWeights(weights);
+
+    const ranked = calculateWP(
+      kostList,
+      weights
+    ) as RankedKost[];
+
     setResult(ranked);
   };
 
@@ -54,20 +65,13 @@ export default function AnalisisPage() {
     }));
   };
 
-  const maxV =
-  result.length > 0
-    ? Math.max(...result.map((r) => r.V))
-    : 1;
+  const maxV = result.length > 0 ? Math.max(...result.map((r) => r.V)) : 1;
 
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
       {/* HEADER */}
-      <h1 className="text-3xl font-bold text-gray-800 mb-1">
-        Analisis SPK
-      </h1>
-      <p className="text-gray-500 mb-6">
-        Metode: Weighted Product (WP)
-      </p>
+      <h1 className="text-3xl font-bold text-gray-800 mb-1">Analisis SPK</h1>
+      <p className="text-gray-500 mb-6">Metode: Weighted Product (WP)</p>
 
       {/* CARD BOBOT */}
       <div className="bg-white rounded-2xl shadow-sm p-6 mb-6 border">
@@ -79,29 +83,25 @@ export default function AnalisisPage() {
         </div>
 
         <div className="grid grid-cols-2 gap-6">
-          {(Object.entries(weights) as [WeightKey, number][]).map(([key, value]) => (
-            <div key={key}>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="capitalize text-gray-600">
-                  {key}
-                </span>
-                <span className="font-medium text-primary">
-                  {value}%
-                </span>
-              </div>
+          {(Object.entries(weights) as [WeightKey, number][]).map(
+            ([key, value]) => (
+              <div key={key}>
+                <div className="flex justify-between text-sm mb-1">
+                  <span className="capitalize text-gray-600">{key}</span>
+                  <span className="font-medium text-primary">{value}%</span>
+                </div>
 
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={value}
-                onChange={(e) =>
-                  handleChange(key, Number(e.target.value))
-                }
-                className="w-full accent-primary"
-              />
-            </div>
-          ))}
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={value}
+                  onChange={(e) => handleChange(key, Number(e.target.value))}
+                  className="w-full accent-primary"
+                />
+              </div>
+            ),
+          )}
         </div>
       </div>
 
@@ -120,9 +120,7 @@ export default function AnalisisPage() {
         </h2>
 
         {result.length === 0 && (
-          <p className="text-gray-400">
-            Belum ada hasil perhitungan
-          </p>
+          <p className="text-gray-400">Belum ada hasil perhitungan</p>
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -151,7 +149,7 @@ export default function AnalisisPage() {
                 <div className="text-right">
                   <p className="text-xs text-gray-400">Score</p>
                   <p className="text-xl font-bold text-blue-600">
-                    {k.V.toFixed(4)}
+                    {k.V.toFixed(3)}
                   </p>
                 </div>
               </div>
@@ -162,8 +160,8 @@ export default function AnalisisPage() {
                   <div
                     className="bg-blue-600 h-2 rounded-full"
                     style={{
-                        width: `${(k.V / maxV) * 100}%`,
-                      }}
+                      width: `${(k.V / maxV) * 100}%`,
+                    }}
                   />
                 </div>
               </div>

@@ -15,10 +15,7 @@ type LeafletComponents = {
   Circle: typeof import("react-leaflet").Circle;
 };
 
-export function KostMap({
-  kostList,
-  height = "500px",
-}: Props) {
+export function KostMap({ kostList, height = "500px" }: Props) {
   const [Map, setMap] = useState<LeafletComponents | null>(null);
 
   useEffect(() => {
@@ -52,14 +49,7 @@ export function KostMap({
     );
   }
 
-  const {
-    L,
-    MapContainer,
-    TileLayer,
-    Marker,
-    Popup,
-    Circle,
-  } = Map;
+  const { L, MapContainer, TileLayer, Marker, Popup, Circle } = Map;
 
   const kampusIcon = L.divIcon({
     className: "",
@@ -85,31 +75,27 @@ export function KostMap({
   });
 
   const getKostIcon = (rank?: number) => {
+    const size = rank === 0 ? 46 : rank === 1 ? 42 : rank === 2 ? 38 : 34;
+
     const bg =
       rank === 0
         ? "#eab308"
         : rank === 1
-        ? "#94a3b8"
-        : rank === 2
-        ? "#f97316"
-        : "#22c55e";
+          ? "#94a3b8"
+          : rank === 2
+            ? "#f97316"
+            : "#22c55e";
 
     const label =
-      rank === 0
-        ? "🥇"
-        : rank === 1
-        ? "🥈"
-        : rank === 2
-        ? "🥉"
-        : "🏠";
+      rank === 0 ? "🥇" : rank === 1 ? "🥈" : rank === 2 ? "🥉" : "🏠";
 
     return L.divIcon({
       className: "",
       html: `
         <div style="
           background:${bg};
-          width:34px;
-          height:34px;
+          width:${size}px;
+          height:${size}px;
           border-radius:50%;
           display:flex;
           align-items:center;
@@ -120,8 +106,8 @@ export function KostMap({
           ${label}
         </div>
       `,
-      iconSize: [34, 34],
-      iconAnchor: [17, 17],
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2],
     });
   };
 
@@ -192,32 +178,53 @@ export function KostMap({
                   <div className="font-bold">{k.nama}</div>
 
                   {k.alamat && (
-                    <div className="text-xs text-gray-600">
-                      {k.alamat}
-                    </div>
+                    <div className="text-xs text-gray-600">{k.alamat}</div>
                   )}
 
-                  <div className="text-xs">
-                    Jarak: {k.jarak} km
-                  </div>
+                  <div className="text-xs">Jarak: {k.jarak} km</div>
 
                   <div className="text-xs">
                     Harga: Rp {k.harga.toLocaleString("id-ID")}
                   </div>
 
-                  <div className="text-xs">
-                    Rating: ⭐ {k.rating}/5
-                  </div>
+                  <div className="text-xs">Rating: ⭐ {k.rating}/5</div>
+                  {"V" in k && (
+                    <div className="text-xs font-bold text-blue-600">
+                      Nilai WP: {Number(k.V).toFixed(4)}
+                    </div>
+                  )}
 
                   {typeof k.rank === "number" && (
-                    <div className="text-xs font-semibold">
-                      Ranking #{k.rank + 1}
+                    <div className="mt-2">
+                      {k.rank === 0 && (
+                        <span className="px-2 py-1 rounded bg-yellow-100 text-yellow-700 text-xs font-bold">
+                          🥇 Ranking 1
+                        </span>
+                      )}
+
+                      {k.rank === 1 && (
+                        <span className="px-2 py-1 rounded bg-slate-100 text-slate-700 text-xs font-bold">
+                          🥈 Ranking 2
+                        </span>
+                      )}
+
+                      {k.rank === 2 && (
+                        <span className="px-2 py-1 rounded bg-orange-100 text-orange-700 text-xs font-bold">
+                          🥉 Ranking 3
+                        </span>
+                      )}
+
+                      {k.rank != null && k.rank > 2 && (
+                        <span className="px-2 py-1 rounded bg-green-100 text-green-700 text-xs font-bold">
+                          Ranking #{k.rank + 1}
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
               </Popup>
             </Marker>
-          ) : null
+          ) : null,
         )}
       </MapContainer>
     </div>
