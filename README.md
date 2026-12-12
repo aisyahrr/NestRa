@@ -1,73 +1,103 @@
-# React + TypeScript + Vite
+# NestRa – Decision Support System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A web-based Decision Support System (DSS) designed to support structured decision-making through a modern and user-friendly interface.
 
-Currently, two official plugins are available:
+**Live Demo:** [https://nest-ra.vercel.app](https://nest-ra.vercel.app)  
+**Repository:** [https://github.com/aisyahrr/NestRa](https://github.com/aisyahrr/NestRa)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Overview
 
-## React Compiler
+NestRa is a web application developed as a Decision Support System (DSS) project. It aims to provide a digital platform for organizing information and supporting decision-making processes.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The application is built using modern frontend technologies, with Supabase providing backend services for database management and application integration.
 
-## Expanding the ESLint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **React** – Building interactive user interfaces.
+- **TypeScript** – Providing type safety and better code maintainability.
+- **Vite** – Development server and build tool.
+- **Tailwind CSS** – Styling and responsive layouts.
+- **Supabase** – Backend services and database integration.
+- **TanStack Router** – Application routing.
+- **React Query** – Managing asynchronous server data.
+- **Recharts** – Data visualization.
+- **Lucide React** – Interface icons.
+- **Framer Motion** – UI animations and transitions.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Getting Started
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Follow these steps to run NestRa locally.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Prerequisites
+
+Make sure you have installed:
+
+- Node.js
+- npm
+- Git
+
+### Installation
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/aisyahrr/NestRa.git
+   ```
+
+2. Navigate to the project directory:
+
+   ```bash
+   cd NestRa
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Configure your Supabase environment variables if required by the application.
+
+5. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+6. Open the local URL displayed in your terminal.
+
+## Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Starts the development server. |
+| `npm run build` | Builds the application for production. |
+| `npm run lint` | Runs ESLint to check code quality. |
+| `npm run preview` | Previews the production build locally. |
+
+## Project Structure
+
+```text
+NestRa/
+├── public/             # Static assets
+├── src/                # Application source code
+├── index.html          # Main HTML entry point
+├── package.json        # Project dependencies and scripts
+├── tsconfig.json       # TypeScript configuration
+├── vite.config.ts      # Vite configuration
+└── README.md           # Project documentation
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Deployment
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+The application is deployed on Vercel.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+**Live Application:** https://nest-ra.vercel.app
+
+## Author
+
+Developed by **Aisyah Rahmawati**.
+
+---
+
+*This project was developed as part of a Decision Support System (DSS) project.*
